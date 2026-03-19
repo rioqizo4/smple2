@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ガチャゲーム</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: radial-gradient(circle, #1a2a6c, #b21f1f, #fdbb2d);
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+.container {
+  margin: 30px auto;
+  width: 320px;
+  padding: 20px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 20px;
+  box-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+
+.result {
+  height: 60px;
+  margin: 20px 0;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button {
+  margin: 10px;
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: gold;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+.history {
+  margin-top: 20px;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 14px;
+  text-align: left;
+}
+
+/* レアリティ色 */
+.SSR { color: gold; text-shadow: 0 0 10px gold; }
+.SR { color: violet; }
+.R { color: lightblue; }
+.N { color: gray; }
+
+/* 演出 */
+.flash {
+  animation: flash 0.5s ease;
+}
+
+@keyframes flash {
+  0% { background: white; }
+  100% { background: transparent; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 ガチャゲーム 🎮</h1>
+
+<div class="container">
+  <div class="result" id="result">ガチャを引こう！</div>
+
+  <button onclick="singleGacha()">単発ガチャ</button>
+  <button onclick="tenGacha()">10連ガチャ</button>
+
+  <div class="history" id="history"></div>
+</div>
+
+<script>
+const items = [
+  { name: "神話のドラゴン", rarity: "SSR", rate: 3 },
+  { name: "伝説の騎士", rarity: "SR", rate: 12 },
+  { name: "魔法使い", rarity: "R", rate: 25 },
+  { name: "スライム", rarity: "N", rate: 60 }
+];
+
+function draw() {
+  const rand = Math.random() * 100;
+  let sum = 0;
+
+  for (let item of items) {
+    sum += item.rate;
+    if (rand < sum) return item;
+  }
+}
+
+function showResult(item) {
+  const result = document.getElementById("result");
+
+  result.className = "result " + item.rarity + " flash";
+  result.innerHTML = `${item.rarity}：${item.name}`;
+
+  setTimeout(() => result.classList.remove("flash"), 300);
+
+  const history = document.getElementById("history");
+  const entry = document.createElement("div");
+  entry.innerHTML = `${item.rarity}：${item.name}`;
+  history.prepend(entry);
+}
+
+function singleGacha() {
+  const item = draw();
+  showResult(item);
+}
+
+function tenGacha() {
+  let results = [];
+  for (let i = 0; i < 10; i++) {
+    results.push(draw());
+  }
+
+  const result = document.getElementById("result");
+  result.innerHTML = results.map(r => `<span class="${r.rarity}">${r.rarity}</span>`).join(" ");
+
+  results.forEach(showResult);
+}
+</script>
+
+</body>
+</html>
